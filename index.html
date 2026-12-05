@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waylore — Your Personal Quest Compass</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070E15;
+      --bg-navy: #0B1622;
+      --bg-card: #101F2E;
+      --bg-card-hover: #15283B;
+      --gold: #D4AF50;
+      --gold-bright: #F0CB69;
+      --cyan: #22D3EE;
+      --cyan-deep: #0891B2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      color: #E2E8F0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(212, 175, 80, 0.08) 0%, transparent 45%);
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+    }
+
+    .waylore-gradient-text {
+      background: linear-gradient(90deg, #D4AF50 0%, #F0CB69 45%, #22D3EE 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card-surface {
+      background: linear-gradient(145deg, rgba(16, 31, 46, 0.96), rgba(10, 20, 31, 0.98));
+      border: 1px solid rgba(34, 211, 238, 0.16);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-gold-border {
+      border: 1px solid rgba(212, 175, 80, 0.35);
+      box-shadow: 0 0 24px -6px rgba(212, 175, 80, 0.18);
+    }
+
+    .card-cyan-border {
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      box-shadow: 0 0 24px -6px rgba(34, 211, 238, 0.2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #D4AF50 0%, #22D3EE 100%);
+      color: #070E15;
+      font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 8px 24px -4px rgba(34, 211, 238, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      color: #67E8F9;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.35); }
+      50% { box-shadow: 0 0 22px 4px rgba(34, 211, 238, 0.25); }
+    }
+
+    .neel-frame {
+      animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+
+    .quest-card {
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .quest-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 211, 238, 0.4);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.1);
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #D4AF50, #22D3EE);
+      cursor: pointer;
+      border: 2px solid #070E15;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+    }
+
+    /* Hide scrollbar for horizontal category pills on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  
+    /* Jackpot Machine Reels */
+    .jackpot-machine {
+      background: linear-gradient(160deg, #0D1B2A 0%, #071019 100%);
+      border: 2px solid rgba(212, 175, 80, 0.45);
+      box-shadow: 0 0 36px -8px rgba(212, 175, 80, 0.25), inset 0 0 24px rgba(34, 211, 238, 0.08);
+    }
+
+    .reel-window {
+      background: #050B11;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    @keyframes reelBlur {
+      0%, 100% { transform: translateY(-2px); opacity: 0.75; }
+      50% { transform: translateY(2px); opacity: 1; }
+    }
+
+    .reel-spinning {
+      animation: reelBlur 0.1s linear infinite;
+      color: #67E8F9;
+    }
+
+    .btn-jackpot {
+      background: linear-gradient(135deg, #F0CB69 0%, #D4AF50 45%, #22D3EE 100%);
+      color: #060D14;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      box-shadow: 0 8px 26px -4px rgba(212, 175, 80, 0.45);
+      transition: transform 0.14s ease, filter 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-jackpot:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.01);
+      filter: brightness(1.08);
+      box-shadow: 0 10px 30px -4px rgba(34, 211, 238, 0.5);
+    }
+
+    .btn-jackpot:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-jackpot:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  
+    /* Lively Neel Animations & Pop-Up Speech Bubbles */
+    @keyframes neelBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      25% { transform: translateY(-4px) rotate(-1.5deg) scale(1.02); }
+      75% { transform: translateY(-2px) rotate(1.5deg) scale(1.01); }
+    }
+
+    .neel-lively {
+      animation: neelBob 3.4s ease-in-out infinite;
+      cursor: pointer;
+    }
+
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+      70% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .speech-bubble {
+      position: relative;
+      animation: bubblePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -7px;
+      top: 18px;
+      width: 12px;
+      height: 12px;
+      background: #08121C;
+      border-left: 1px solid rgba(34, 211, 238, 0.45);
+      border-bottom: 1px solid rgba(34, 211, 238, 0.45);
+      transform: rotate(45deg);
+    }
+
+    .neel-floating-popup {
+      position: absolute;
+      top: -14px;
+      right: -8px;
+      z-index: 20;
+      background: linear-gradient(135deg, #22D3EE, #D4AF50);
+      color: #060D14;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(34, 211, 238, 0.4);
+      animation: bubblePop 0.28s ease-out;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400/30 selection:text-cyan-100">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-cyan-500/15 bg-[#070E15]/90 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img
+          src="user_uploaded_files/ttl=63d/user_uploaded/1000266757.jpg"
+          alt="Waylore Logo"
+          class="w-10 h-10 rounded-xl object-cover border border-amber-400/40 shrink-0"
+        />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-lg tracking-wide">
+              <span class="text-[#D4AF50]">WAY</span><span class="text-[#22D3EE]">LORE</span>
+            </span>
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Prototype
+            </span>
+          </div>
+          <p id="header-subtitle" class="text-xs text-slate-400 truncate">Your Personal Quest Compass</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-guide"
+          type="button"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-cyan-300 border border-cyan-500/25 transition"
+          title="Talk to Neel"
+        >
+          <i data-lucide="message-circle-question" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Neel's Guide</span>
+        </button>
+
+        <button
+          id="btn-edit-profile"
+          type="button"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-amber-300 border border-amber-500/25 transition"
+          title="Edit Explorer Profile"
+        >
+          <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Profile</span>
+        </button>
+
+        <button
+          id="btn-sound"
+          type="button"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700 transition"
+          aria-label="Toggle sound effects"
+        >
+          <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4 text-cyan-400"></i>
+          <span id="sound-label" class="hidden md:inline">SFX On</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== STAGE 1: NEEL'S TUTORIAL ==================== -->
+    <section id="stage-tutorial" class="max-w-3xl mx-auto">
+      <div class="card-surface card-cyan-border rounded-3xl p-5 sm:p-8 relative overflow-hidden">
+        <!-- Decorative Top Glow -->
+        <div class="absolute -top-24 -right-24 w-56 h-56 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-56 h-56 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+
+        <!-- Logo Hero Badge -->
+        <div class="flex flex-col items-center text-center mb-6">
+          <div class="relative mb-3 animate-float">
+            <img
+              src="user_uploaded_files/ttl=63d/user_uploaded/1000266757.jpg"
+              alt="Waylore Emblem"
+              class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#D4AF50]/60 shadow-lg shadow-cyan-500/10"
+            />
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+            Welcome to <span class="waylore-gradient-text">WAYLORE</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Real-world &amp; creative quests calibrated just for you</p>
+        </div>
+
+        <!-- Neel Character + RPG Dialogue Box -->
+        <div class="bg-[#08111A]/90 border border-cyan-500/30 rounded-2xl p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+            <!-- Neel Portrait -->
+            <div class="relative shrink-0 flex flex-col items-center">
+              <div id="neel-tut-avatar" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-cyan-400/70 neel-frame neel-lively bg-[#0A1219]" title="Tap Neel!">
+                <img
+                  src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_1112372645883280242.jpg"
+                  alt="Neel - Your Waylore Guide"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+              <span class="mt-2 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-500/20 to-cyan-500/20 border border-cyan-400/40 text-cyan-200">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                Neel • Guide-Bot
+              </span>
+            </div>
+
+            <!-- Dialogue Content -->
+            <div class="flex-1 flex flex-col justify-between min-h-[150px] w-full">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span id="tutorial-step-badge" class="text-[11px] font-bold uppercase tracking-wider text-[#D4AF50]">
+                    Step 1 of 4
+                  </span>
+                  <div id="tutorial-dots" class="flex items-center gap-1.5"></div>
+                </div>
+                <p id="tutorial-text" class="text-base sm:text-lg text-slate-100 leading-relaxed font-medium min-h-[76px]"></p>
+              </div>
+
+              <!-- Dialogue Controls -->
+              <div class="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-slate-800">
+                <button
+                  id="btn-tutorial-skip"
+                  type="button"
+                  class="text-xs font-semibold text-slate-400 hover:text-slate-200 underline underline-offset-4 transition"
+                >
+                  Skip Intro
+                </button>
+                <div class="flex items-center gap-2">
+                  <button
+                    id="btn-tutorial-prev"
+                    type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition disabled:opacity-40"
+                  >
+                    Back
+                  </button>
+                  <button
+                    id="btn-tutorial-next"
+                    type="button"
+                    class="btn-primary px-5 py-2.5 rounded-xl text-sm flex items-center gap-2"
+                  >
+                    <span id="tutorial-next-label">Next</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: EXPLORER PROFILE SETUP ==================== -->
+    <section id="stage-profile" class="hidden max-w-2xl mx-auto">
+      <div class="card-surface card-gold-border rounded-3xl p-5 sm:p-8">
+        <!-- Mini Neel Prompt -->
+        <div class="flex items-center gap-4 bg-[#08111A]/85 border border-cyan-500/25 rounded-2xl p-3.5 mb-6">
+          <img
+            src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_1112372645883280242.jpg"
+            alt="Neel"
+            class="w-14 h-14 rounded-xl object-cover border border-cyan-400/60 shrink-0"
+          />
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-cyan-300">Neel says:</p>
+            <p class="text-sm text-slate-200 mt-0.5">
+              "Tell me your <span class="text-[#D4AF50] font-semibold">Gender</span>, <span class="text-[#D4AF50] font-semibold">Age</span>, and <span class="text-[#D4AF50] font-semibold">Nationality</span> so I can craft quests tailored to you!"
+            </p>
+          </div>
+        </div>
+
+        <form id="profile-form" class="space-y-6">
+          <!-- 1. Gender -->
+          <div>
+            <label class="block text-sm font-bold text-slate-200 mb-2.5">
+              1. Select Gender
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="gender-options">
+              <button type="button" data-gender="Male" class="gender-btn px-3 py-3 rounded-xl border border-slate-700 bg-slate-800/60 text-sm font-semibold text-slate-300 hover:border-cyan-400/50 transition flex items-center justify-center gap-2">
+                <span>Male</span>
+              </button>
+              <button type="button" data-gender="Female" class="gender-btn px-3 py-3 rounded-xl border border-slate-700 bg-slate-800/60 text-sm font-semibold text-slate-300 hover:border-cyan-400/50 transition flex items-center justify-center gap-2">
+                <span>Female</span>
+              </button>
+              <button type="button" data-gender="Non-Binary" class="gender-btn px-3 py-3 rounded-xl border border-slate-700 bg-slate-800/60 text-sm font-semibold text-slate-300 hover:border-cyan-400/50 transition flex items-center justify-center gap-2">
+                <span>Non-Binary</span>
+              </button>
+              <button type="button" data-gender="Prefer not to say" class="gender-btn px-3 py-3 rounded-xl border border-slate-700 bg-slate-800/60 text-sm font-semibold text-slate-300 hover:border-cyan-400/50 transition flex items-center justify-center gap-2">
+                <span>Private</span>
+              </button>
+            </div>
+            <p id="gender-error" class="hidden text-xs text-rose-400 mt-1.5">Please choose an option above.</p>
+          </div>
+
+          <!-- 2. Age -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="input-age" class="text-sm font-bold text-slate-200">
+                2. Your Age
+              </label>
+              <div class="flex items-center gap-2">
+                <span id="age-tier-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-[#F0CB69] border border-amber-500/30">
+                  Adult Voyager
+                </span>
+                <input
+                  id="input-age-num"
+                  type="number"
+                  min="8"
+                  max="99"
+                  value="22"
+                  class="w-16 text-center bg-slate-900 border border-cyan-500/40 rounded-lg py-1 text-sm font-bold text-cyan-300 focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+            </div>
+            <input
+              id="input-age"
+              type="range"
+              min="8"
+              max="99"
+              value="22"
+              class="w-full"
+            />
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+              <span>8 yrs</span>
+              <span>25 yrs</span>
+              <span>50 yrs</span>
+              <span>99 yrs</span>
+            </div>
+          </div>
+
+          <!-- 3. Nationality -->
+          <div>
+            <label for="input-nationality" class="block text-sm font-bold text-slate-200 mb-2">
+              3. Nationality
+            </label>
+            <select
+              id="input-nationality"
+              class="w-full bg-[#08111A] border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-3 text-sm text-slate-100 font-medium focus:outline-none transition"
+            >
+              <option value="">-- Choose your nationality --</option>
+              <option value="a">Neels Wife💝</option>
+              <option value="a">Neels GF💞</option>
+              <option value="a">Neels Mommy❣️</option>
+              <option value="a">Neels Soulmate🤍</option>
+              <option value="a">Neels love💗</option>
+              <option value="a">Neels heart keeper💕</option>
+              <option value="a">All of them❤️</option>
+
+            </select>
+            <div id="custom-nationality-wrap" class="hidden mt-2.5">
+              <input
+                id="input-custom-nationality"
+                type="text"
+                placeholder="Type your nationality..."
+                class="w-full bg-[#08111A] border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none"
+              />
+            </div>
+            <p id="nationality-error" class="hidden text-xs text-rose-400 mt-1.5">Please select your nationality.</p>
+          </div>
+
+          <div class="pt-2 flex items-center justify-between gap-3">
+            <button
+              id="btn-reset-all"
+              type="button"
+              class="hidden text-xs font-semibold text-rose-400 hover:text-rose-300 transition"
+            >
+              Reset Game Progress
+            </button>
+            <button
+              type="submit"
+              class="btn-primary ml-auto px-6 py-3.5 rounded-xl text-sm sm:text-base flex items-center gap-2"
+            >
+              <span>Forge My Quest Path</span>
+              <i data-lucide="compass" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: WAYLORE QUEST HUB ==================== -->
+    <section id="stage-hub" class="hidden space-y-6">
+
+      <!-- Player Stats & XP HUD -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Explorer Card -->
+        <div class="card-surface card-gold-border rounded-2xl p-4 sm:p-5 lg:col-span-2 flex flex-col justify-between gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#D4AF50]/25 to-[#22D3EE]/25 border border-[#D4AF50]/50 flex items-center justify-center text-xl font-bold text-[#F0CB69]">
+                <i data-lucide="shield-check" class="w-6 h-6 text-[#D4AF50]"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="hud-rank" class="font-display font-bold text-lg text-white">Lv. 1 Scout</h2>
+                  <span id="hud-tier" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    Voyager
+                  </span>
+                </div>
+                <p id="hud-profile-line" class="text-xs text-slate-400 mt-0.5">Age 22 • Bangladeshi</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Lore Coins</div>
+                <div class="flex items-center justify-end gap-1 font-display font-bold text-lg text-[#F0CB69]">
+                  <i data-lucide="coins" class="w-4 h-4 text-[#D4AF50]"></i>
+                  <span id="hud-coins">0</span>
+                </div>
+              </div>
+              <div class="h-8 w-px bg-slate-800"></div>
+              <div class="text-right">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Completed</div>
+                <div class="flex items-center justify-end gap-1 font-display font-bold text-lg text-cyan-300">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400"></i>
+                  <span id="hud-completed-count">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- XP Progress Bar -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-300">Experience (XP)</span>
+              <span id="hud-xp-text" class="font-bold text-cyan-300">0 / 200 XP</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+              <div
+                id="hud-xp-bar"
+                class="h-full rounded-full bg-gradient-to-r from-[#D4AF50] to-[#22D3EE] transition-all duration-500"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Neel Live Companion Widget -->
+        <div class="card-surface card-cyan-border rounded-2xl p-4 flex items-center gap-4 relative">
+          <div class="relative shrink-0" id="neel-hub-avatar-wrap">
+            <img
+              id="neel-hub-avatar"
+              src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_1112372645883280242.jpg"
+              alt="Neel Companion"
+              class="w-16 h-16 rounded-xl object-cover border-2 border-cyan-400/70 neel-frame neel-lively"
+              title="Tap Neel for a tip!"
+            />
+            <span id="neel-pop-badge" class="hidden neel-floating-popup">Beep!</span>
+          </div>
+          <div id="neel-bubble-box" class="speech-bubble flex-1 min-w-0 bg-[#08121C] border border-cyan-400/45 rounded-2xl px-3.5 py-2.5">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Neel • Guide-Bot</span>
+              </div>
+              <span class="text-[10px] text-slate-500">Tap bot</span>
+            </div>
+            <p id="neel-live-quote" class="text-xs sm:text-sm text-slate-200 leading-snug">
+              "Beep-boop! Your Jackpot Machine is calibrated—hit SPIN to roll your first quest!"
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== QUEST JACKPOT MACHINE ==================== -->
+      <div class="jackpot-machine rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#D4AF50]/15 border border-[#D4AF50]/45 flex items-center justify-center">
+              <i data-lucide="dices" class="w-5 h-5 text-[#F0CB69]"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-white">Waylore Quest Jackpot</h3>
+              <p class="text-xs text-slate-400">Pull the lever to randomly roll your next task</p>
+            </div>
+          </div>
+          <span class="self-start sm:self-auto text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/15 text-[#F0CB69] border border-amber-500/35">
+            Calibrated Pool
+          </span>
+        </div>
+
+        <!-- 3 Spinning Reels -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-5">
+          <div class="reel-window rounded-2xl p-3 sm:p-4 text-center">
+            <div class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-1">Category</div>
+            <div id="reel-1" class="font-display font-bold text-sm sm:text-base text-cyan-300 truncate">???</div>
+          </div>
+          <div class="reel-window rounded-2xl p-3 sm:p-4 text-center">
+            <div class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-1">Tier</div>
+            <div id="reel-2" class="font-display font-bold text-sm sm:text-base text-[#F0CB69] truncate">???</div>
+          </div>
+          <div class="reel-window rounded-2xl p-3 sm:p-4 text-center">
+            <div class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-1">Reward</div>
+            <div id="reel-3" class="font-display font-bold text-sm sm:text-base text-emerald-300 truncate">???</div>
+          </div>
+        </div>
+
+        <!-- Spin Button -->
+        <div class="flex justify-center">
+          <button
+            id="btn-jackpot-spin"
+            type="button"
+            class="btn-jackpot w-full sm:w-auto px-8 py-3.5 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2.5"
+          >
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <span id="btn-jackpot-label">SPIN JACKPOT FOR A QUEST</span>
+          </button>
+        </div>
+
+        <!-- Rolled Quest Preview Result -->
+        <div id="jackpot-result" class="hidden mt-5 bg-[#08121C] border border-cyan-400/40 rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                <span id="jr-cat" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">Category</span>
+                <span id="jr-diff" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-[#F0CB69] border border-amber-400/30">Medium</span>
+                <span id="jr-reward" class="text-xs font-bold text-emerald-300">+100 XP • +25 Coins</span>
+              </div>
+              <h4 id="jr-title" class="font-display font-bold text-base sm:text-lg text-white">Quest Title</h4>
+              <p id="jr-desc" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed"></p>
+            </div>
+            <div class="flex sm:flex-col items-center gap-2 shrink-0">
+              <button
+                id="btn-jackpot-accept"
+                type="button"
+                class="btn-primary w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>Accept Quest</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Bar: Tabs + Category Filters -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Status Tabs -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-900/90 border border-slate-800 self-start">
+          <button type="button" data-tab="active" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+            Active Quests (<span id="count-active">0</span>)
+          </button>
+          <button type="button" data-tab="completed" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200">
+            Completed (<span id="count-completed">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filters">
+        <button type="button" data-cat="All" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#D4AF50]/20 text-[#F0CB69] border border-[#D4AF50]/40">
+          All Categories
+        </button>
+        <button type="button" data-cat="Culture" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/70 text-slate-300 border border-slate-700 hover:border-cyan-500/40">
+          Culture &amp; Roots
+        </button>
+        <button type="button" data-cat="Exploration" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/70 text-slate-300 border border-slate-700 hover:border-cyan-500/40">
+          Exploration
+        </button>
+        <button type="button" data-cat="Mind" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/70 text-slate-300 border border-slate-700 hover:border-cyan-500/40">
+          Mind &amp; Skill
+        </button>
+        <button type="button" data-cat="Wellness" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/70 text-slate-300 border border-slate-700 hover:border-cyan-500/40">
+          Wellness
+        </button>
+        <button type="button" data-cat="Creativity" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/70 text-slate-300 border border-slate-700 hover:border-cyan-500/40">
+          Creativity
+        </button>
+      </div>
+
+      <!-- Quest Grid -->
+      <div id="quest-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Empty State -->
+      <div id="quest-empty" class="hidden card-surface rounded-2xl p-8 text-center">
+        <i data-lucide="compass" class="w-10 h-10 text-cyan-400/60 mx-auto mb-3"></i>
+        <h3 class="font-display font-bold text-base text-slate-200">No quests in this view yet</h3>
+        <p class="text-xs text-slate-400 mt-1">Pull the Quest Jackpot Machine above to roll your next task!</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Quest Completion Modal (In-page, sandbox-safe) -->
+  <div id="complete-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface card-gold-border rounded-3xl max-w-md w-full p-6 relative">
+      <button id="modal-close" type="button" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center">
+          <i data-lucide="trophy" class="w-6 h-6 text-[#F0CB69]"></i>
+        </div>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Quest Complete Check-in</span>
+          <h3 id="modal-quest-title" class="font-display font-bold text-lg text-white leading-tight">Quest Title</h3>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-300 mb-3">
+        Add a quick note about how it went (optional), then claim your rewards!
+      </p>
+      <textarea
+        id="modal-note"
+        rows="3"
+        placeholder="What did you discover or accomplish?"
+        class="w-full bg-[#08111A] border border-slate-700 focus:border-cyan-400 rounded-xl p-3 text-sm text-slate-100 focus:outline-none mb-4"
+      ></textarea>
+
+      <div class="flex items-center justify-between bg-[#08111A]/80 rounded-xl px-4 py-2.5 border border-slate-800 mb-5">
+        <span class="text-xs font-semibold text-slate-400">Rewards:</span>
+        <div class="flex items-center gap-3 text-sm font-bold">
+          <span id="modal-reward-xp" class="text-cyan-300">+100 XP</span>
+          <span id="modal-reward-coins" class="text-[#F0CB69]">+25 Coins</span>
+        </div>
+      </div>
+
+      <button id="modal-claim" type="button" class="btn-primary w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span>Claim Rewards!</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#0F1F2E] border border-cyan-400/50 text-slate-100 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 max-w-xs">
+    <i data-lucide="zap" class="w-5 h-5 text-[#F0CB69] shrink-0"></i>
+    <span id="toast-msg" class="text-xs font-semibold"></span>
+  </div>
+
+  <script>
+    // ==================== SOUND ENGINE (Web Audio API) ====================
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration = 0.08, type = 'sine', vol = 0.08, delay = 0) {
+        if (!enabled) return;
+        try {
+          ensureCtx();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + duration);
+        } catch (_) {}
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) playTone(520, 0.07, 'triangle', 0.07);
+          return enabled;
+        },
+        click: () => playTone(440, 0.05, 'triangle', 0.05),
+        blip: () => playTone(620, 0.04, 'sine', 0.04),
+        accept: () => {
+          playTone(440, 0.08, 'triangle', 0.07, 0);
+          playTone(660, 0.12, 'triangle', 0.07, 0.07);
+        },
+        spinTick: () => playTone(740 + Math.random() * 180, 0.03, 'square', 0.03),
+        reelLock: () => playTone(580, 0.07, 'triangle', 0.08),
+        complete: () => {
+          playTone(523.25, 0.1, 'triangle', 0.09, 0);
+          playTone(659.25, 0.1, 'triangle', 0.09, 0.09);
+          playTone(783.99, 0.14, 'triangle', 0.1, 0.18);
+          playTone(1046.5, 0.25, 'sine', 0.1, 0.28);
+        }
+      };
+    })();
+
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY = 'waylore_proto_v1';
+
+    const DEFAULT_STATE = {
+      stage: 'tutorial', // 'tutorial' | 'profile' | 'hub'
+      tutorialStep: 0,
+      profile: {
+        gender: '',
+        age: 22,
+        nationality: ''
+      },
+      xp: 0,
+      level: 1,
+      coins: 0,
+      activeTab: 'active', // 'active' | 'completed'
+      activeCategory: 'All',
+      quests: []
+    };
+
+    let state = loadState();
+    let typingTimer = null;
+    let pendingCompleteQuestId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULT_STATE, ...parsed, profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) } };
+        }
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    // ==================== TUTORIAL DATA (NEEL) ====================
+    const TUTORIAL_STEPS = [
+      {
+        text: "Beep-boop! Hey Traveler! I'm Neel, your Waylore guide-bot. Ready to turn everyday life into an adventure?"
+      },
+      {
+        text: "First, tell me your Gender, Age, and Nationality so I can calibrate the Quest Jackpot Machine just for you."
+      },
+      {
+        text: "Press the Jackpot Machine to randomly roll a task! Accept it, complete it in real life, and earn XP & Lore Coins to level up."
+      },
+      {
+        text: "Systems online! Let's set up your Explorer Profile and power up the Quest Jackpot Machine!"
+      }
+    ];
+
+    // ==================== QUEST GENERATOR ====================
+    function getAgeTier(age) {
+      if (age < 13) return { label: 'Young Explorer', code: 'kid' };
+      if (age < 20) return { label: 'Teen Pathfinder', code: 'teen' };
+      if (age < 55) return { label: 'Adult Voyager', code: 'adult' };
+      return { label: 'Master Sage', code: 'senior' };
+    }
+
+    function getRankName(level) {
+      const ranks = ['Scout', 'Pathfinder', 'Trailblazer', 'Ranger', 'Chronicle Keeper', 'Wayfinder', 'Grand Explorer'];
+      return ranks[Math.min(level - 1, ranks.length - 1)];
+    }
+
+    function xpForNextLevel(level) {
+      return level * 200;
+    }
+
+    function buildPersonalizedQuests(profile) {
+      const nat = profile.nationality || 'your homeland';
+      const tier = getAgeTier(profile.age).code;
+
+      const cultureQuest = {
+        id: 'q-culture-1',
+        title: `Roots of ${nat}`,
+        category: 'Culture',
+        difficulty: 'Medium',
+        xp: 120,
+        coins: 30,
+        durationMin: 15,
+        desc: `Make Neel Hard`,
+        status: 'available',
+        note: ''
+      };
+
+      const ageSpecificQuest =
+        tier === 'kid'
+          ? {
+              id: 'q-age-1',
+              title: '1',
+              category: 'Creativity',
+              difficulty: 'Easy',
+              xp: 75,
+              coins: 20,
+              durationMin: 10,
+              desc: 'Say I love you to Neel.',
+              status: 'available',
+              note: ''
+            }
+          : tier === 'teen'
+          ? {
+              id: 'q-age-1',
+              title: '2',
+              category: 'Mind',
+              difficulty: 'Medium',
+              xp: 110,
+              coins: 25,
+              durationMin: 20,
+              desc: 'Spend Neel a voice message saying you miss him.',
+              status: 'available',
+              note: ''
+            }
+          : tier === 'senior'
+          ? {
+              id: 'q-age-1',
+              title: '3',
+              category: 'Creativity',
+              difficulty: 'Medium',
+              xp: 120,
+              coins: 30,
+              durationMin: 15,
+              desc: 'Call Neel Randomly.',
+              status: 'available',
+              note: ''
+            }
+          : {
+              id: 'q-age-1',
+              title: '4',
+              category: 'Mind',
+              difficulty: 'Medium',
+              xp: 115,
+              coins: 30,
+              durationMin: 25,
+              desc: 'Call Neel and say you miss him randomly.',
+              status: 'available',
+              note: ''
+            };
+
+      return [
+        cultureQuest,
+        ageSpecificQuest,
+        {
+          id: 'q-explore-1',
+          title: '5',
+          category: 'Exploration',
+          difficulty: 'Easy',
+          xp: 80,
+          coins: 20,
+          durationMin: 15,
+          desc: 'Call Neel and say you wanna fck him.',
+          status: 'available',
+          note: ''
+        },
+        {
+          id: 'q-wellness-1',
+          title: '6',
+          category: 'Wellness',
+          difficulty: 'Easy',
+          xp: 60,
+          coins: 15,
+          durationMin: 5,
+          desc: 'Call Neel and say fck you babe.',
+          status: 'available',
+          note: ''
+        },
+        {
+          id: 'q-creativity-1',
+          title: '7',
+          category: 'Creativity',
+          difficulty: 'Medium',
+          xp: 100,
+          coins: 25,
+          durationMin: 10,
+          desc: 'Call Neel and then decline it instantly.',
+          status: 'available',
+          note: ''
+        },
+        {
+          id: 'q-mind-2',
+          title: '8',
+          category: 'Mind',
+          difficulty: 'Epic',
+          xp: 200,
+          coins: 55,
+          durationMin: 60,
+          desc: 'Randomly call Neel and tell him about Sub-1.',
+          status: 'available',
+          note: ''
+        }
+      ];
+    }
+
+    const BONUS_QUEST_POOL = [
+      {
+        title: '9',
+        category: 'Wellness',
+        difficulty: 'Easy',
+        xp: 75,
+        coins: 20,
+        durationMin: 5,
+        desc: 'Call Neel and moan randomly.'
+      },
+      {
+        title: '10',
+        category: 'Exploration',
+        difficulty: 'Easy',
+        xp: 70,
+        coins: 18,
+        durationMin: 10,
+        desc: 'Send a voice massage to Neel saying that you want sub-1 right now.'
+      },
+      {
+        title: '11',
+        category: 'Wellness',
+        difficulty: 'Medium',
+        xp: 105,
+        coins: 25,
+        durationMin: 15,
+        desc: 'Give neel a naughty voice message.'
+      },
+      {
+        title: '12',
+        category: 'Creativity',
+        difficulty: 'Medium',
+        xp: 95,
+        coins: 25,
+        durationMin: 10,
+        desc: 'Give Neel a voice message saying you want Sub-4 too.'
+      },
+      {
+        title: '14',
+        category: 'Mind',
+        difficulty: 'Epic',
+        xp: 180,
+        coins: 50,
+        durationMin: 20,
+        desc: 'Call Neel and tell him you want to be fcked.'
+      }
+    ];
+
+    // ==================== UI ELEMENTS ====================
+    const elStageTutorial = document.getElementById('stage-tutorial');
+    const elStageProfile = document.getElementById('stage-profile');
+    const elStageHub = document.getElementById('stage-hub');
+
+    const elBtnGuide = document.getElementById('btn-guide');
+    const elBtnEditProfile = document.getElementById('btn-edit-profile');
+    const elBtnSound = document.getElementById('btn-sound');
+    const elSoundIcon = document.getElementById('sound-icon');
+    const elSoundLabel = document.getElementById('sound-label');
+
+    // ==================== RENDERING & NAVIGATION ====================
+    function showStage(stageName) {
+      state.stage = stageName;
+      saveState();
+
+      elStageTutorial.classList.toggle('hidden', stageName !== 'tutorial');
+      elStageProfile.classList.toggle('hidden', stageName !== 'profile');
+      elStageHub.classList.toggle('hidden', stageName !== 'hub');
+
+      const inHub = stageName === 'hub';
+      elBtnGuide.classList.toggle('hidden', !inHub);
+      elBtnGuide.classList.toggle('flex', inHub);
+      elBtnEditProfile.classList.toggle('hidden', !inHub);
+      elBtnEditProfile.classList.toggle('flex', inHub);
+
+      if (stageName === 'tutorial') {
+        renderTutorialStep();
+      } else if (stageName === 'profile') {
+        syncProfileForm();
+      } else if (stageName === 'hub') {
+        renderHub();
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== STAGE 1: TUTORIAL LOGIC ====================
+    function renderTutorialStep() {
+      const idx = state.tutorialStep;
+      const step = TUTORIAL_STEPS[idx];
+      document.getElementById('tutorial-step-badge').textContent = `Step ${idx + 1} of ${TUTORIAL_STEPS.length}`;
+
+      const dotsWrap = document.getElementById('tutorial-dots');
+      dotsWrap.innerHTML = TUTORIAL_STEPS.map((_, i) => `
+        <span class="h-1.5 rounded-full transition-all ${i === idx ? 'w-5 bg-cyan-400' : 'w-1.5 bg-slate-700'}"></span>
+      `).join('');
+
+      document.getElementById('btn-tutorial-prev').disabled = idx === 0;
+      document.getElementById('tutorial-next-label').textContent =
+        idx === TUTORIAL_STEPS.length - 1 ? "Let's Go!" : 'Next';
+
+      const textEl = document.getElementById('tutorial-text');
+      if (typingTimer) clearInterval(typingTimer);
+      textEl.textContent = '';
+      let charIndex = 0;
+      typingTimer = setInterval(() => {
+        if (charIndex < step.text.length) {
+          textEl.textContent += step.text[charIndex];
+          charIndex++;
+        } else {
+          clearInterval(typingTimer);
+          typingTimer = null;
+        }
+      }, 16);
+    }
+
+    document.getElementById('btn-tutorial-next').addEventListener('click', () => {
+      SoundFX.click();
+      if (state.tutorialStep < TUTORIAL_STEPS.length - 1) {
+        state.tutorialStep++;
+        saveState();
+        renderTutorialStep();
+      } else {
+        if (state.profile.gender && state.profile.nationality && state.quests.length > 0) {
+          showStage('hub');
+        } else {
+          showStage('profile');
+        }
+      }
+    });
+
+    document.getElementById('btn-tutorial-prev').addEventListener('click', () => {
+      SoundFX.click();
+      if (state.tutorialStep > 0) {
+        state.tutorialStep--;
+        saveState();
+        renderTutorialStep();
+      }
+    });
+
+    document.getElementById('btn-tutorial-skip').addEventListener('click', () => {
+      SoundFX.click();
+      if (state.profile.gender && state.profile.nationality && state.quests.length > 0) {
+        showStage('hub');
+      } else {
+        showStage('profile');
+      }
+    });
+
+    // ==================== STAGE 2: PROFILE SETUP LOGIC ====================
+    let selectedGender = state.profile.gender || '';
+
+    function updateGenderButtons() {
+      document.querySelectorAll('.gender-btn').forEach(btn => {
+        const active = btn.dataset.gender === selectedGender;
+        btn.className = active
+          ? 'gender-btn px-3 py-3 rounded-xl border border-cyan-400 bg-cyan-500/20 text-sm font-bold text-cyan-200 shadow-md shadow-cyan-500/10 transition flex items-center justify-center gap-2'
+          : 'gender-btn px-3 py-3 rounded-xl border border-slate-700 bg-slate-800/60 text-sm font-semibold text-slate-300 hover:border-cyan-400/50 transition flex items-center justify-center gap-2';
+      });
+    }
+
+    document.querySelectorAll('.gender-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.blip();
+        selectedGender = btn.dataset.gender;
+        document.getElementById('gender-error').classList.add('hidden');
+        updateGenderButtons();
+      });
+    });
+
+    const ageRange = document.getElementById('input-age');
+    const ageNum = document.getElementById('input-age-num');
+    const ageTierBadge = document.getElementById('age-tier-badge');
+
+    function syncAge(val) {
+      const clamped = Math.max(8, Math.min(99, parseInt(val, 10) || 22));
+      ageRange.value = clamped;
+      ageNum.value = clamped;
+      ageTierBadge.textContent = getAgeTier(clamped).label;
+    }
+
+    ageRange.addEventListener('input', (e) => syncAge(e.target.value));
+    ageNum.addEventListener('input', (e) => syncAge(e.target.value));
+
+    const natSelect = document.getElementById('input-nationality');
+    const customNatWrap = document.getElementById('custom-nationality-wrap');
+    const customNatInput = document.getElementById('input-custom-nationality');
+
+    natSelect.addEventListener('change', () => {
+      document.getElementById('nationality-error').classList.add('hidden');
+      customNatWrap.classList.toggle('hidden', natSelect.value !== 'Global Citizen');
+    });
+
+    function syncProfileForm() {
+      selectedGender = state.profile.gender || '';
+      updateGenderButtons();
+      syncAge(state.profile.age || 22);
+
+      const nat = state.profile.nationality || '';
+      const optionExists = Array.from(natSelect.options).some(o => o.value === nat);
+      if (optionExists) {
+        natSelect.value = nat;
+        customNatWrap.classList.add('hidden');
+      } else if (nat) {
+        natSelect.value = 'Global Citizen';
+        customNatWrap.classList.remove('hidden');
+        customNatInput.value = nat;
+      } else {
+        natSelect.value = '';
+        customNatWrap.classList.add('hidden');
+      }
+
+      document.getElementById('btn-reset-all').classList.toggle('hidden', state.quests.length === 0);
+    }
+
+    document.getElementById('profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let valid = true;
+
+      if (!selectedGender) {
+        document.getElementById('gender-error').classList.remove('hidden');
+        valid = false;
+      }
+
+      let finalNat = natSelect.value;
+      if (finalNat === 'Global Citizen' && customNatInput.value.trim()) {
+        finalNat = customNatInput.value.trim();
+      }
+      if (!finalNat) {
+        document.getElementById('nationality-error').classList.remove('hidden');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      const isNewOrChangedNat = state.profile.nationality !== finalNat || state.quests.length === 0;
+      state.profile = {
+        gender: selectedGender,
+        age: parseInt(ageNum.value, 10) || 22,
+        nationality: finalNat
+      };
+
+      if (isNewOrChangedNat && state.quests.length === 0) {
+        state.quests = [];
+      }
+      state.activeTab = 'active';
+
+      SoundFX.accept();
+      saveState();
+      showStage('hub');
+      showToast(`Compass calibrated for ${state.profile.nationality} Explorer!`);
+    });
+
+    document.getElementById('btn-reset-all').addEventListener('click', () => {
+      SoundFX.click();
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      selectedGender = '';
+      saveState();
+      showStage('tutorial');
+      showToast('Progress reset. Welcome back!');
+    });
+
+    // ==================== STAGE 3: QUEST HUB LOGIC ====================
+    function renderHub() {
+      if (state.activeTab === 'available') state.activeTab = 'active';
+      const tier = getAgeTier(state.profile.age);
+      const nextXp = xpForNextLevel(state.level);
+      const pct = Math.min(100, Math.round((state.xp / nextXp) * 100));
+
+      document.getElementById('hud-rank').textContent = `Lv. ${state.level} ${getRankName(state.level)}`;
+      document.getElementById('hud-tier').textContent = tier.label;
+      document.getElementById('hud-profile-line').textContent =
+        `${state.profile.gender} • Age ${state.profile.age} • ${state.profile.nationality}`;
+      document.getElementById('hud-coins').textContent = state.coins;
+
+      const completedCount = state.quests.filter(q => q.status === 'completed').length;
+      const activeCount = state.quests.filter(q => q.status === 'active').length;
+
+      document.getElementById('hud-completed-count').textContent = completedCount;
+      document.getElementById('count-active').textContent = activeCount;
+      document.getElementById('count-completed').textContent = completedCount;
+      document.getElementById('hud-xp-text').textContent = `${state.xp} / ${nextXp} XP`;
+      document.getElementById('hud-xp-bar').style.width = `${pct}%`;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+          : 'tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200';
+      });
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === state.activeCategory;
+        btn.className = active
+          ? 'cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#D4AF50]/20 text-[#F0CB69] border border-[#D4AF50]/40'
+          : 'cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800/70 text-slate-300 border border-slate-700 hover:border-cyan-500/40';
+      });
+
+      const filtered = state.quests.filter(q => {
+        const matchTab = q.status === state.activeTab;
+        const matchCat = state.activeCategory === 'All' || q.category === state.activeCategory;
+        return matchTab && matchCat;
+      });
+
+      const grid = document.getElementById('quest-grid');
+      const empty = document.getElementById('quest-empty');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered.map(q => renderQuestCard(q)).join('');
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function difficultyBadge(diff) {
+      if (diff === 'Epic') return 'bg-purple-500/15 text-purple-300 border-purple-400/30';
+      if (diff === 'Medium') return 'bg-amber-500/15 text-[#F0CB69] border-amber-400/30';
+      return 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30';
+    }
+
+    function renderQuestCard(q) {
+      const actionBtn =
+        q.status === 'available'
+          ? `<button type="button" data-action="accept" data-id="${q.id}" class="btn-primary px-4 py-2 rounded-xl text-xs flex items-center gap-1.5">
+               <i data-lucide="play" class="w-3.5 h-3.5"></i>
+               <span>Accept Quest</span>
+             </button>`
+          : q.status === 'active'
+          ? `<button type="button" data-action="complete" data-id="${q.id}" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1.5">
+               <i data-lucide="check" class="w-3.5 h-3.5"></i>
+               <span>Complete Quest</span>
+             </button>`
+          : `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+               <i data-lucide="badge-check" class="w-4 h-4"></i>
+               Completed
+             </span>`;
+
+      const noteHtml =
+        q.status === 'completed' && q.note
+          ? `<div class="mt-3 p-2.5 rounded-xl bg-[#08111A] border border-slate-800 text-xs text-slate-300 italic">"${escapeHtml(q.note)}"</div>`
+          : '';
+
+      return `
+        <article class="card-surface quest-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">
+                ${escapeHtml(q.category)}
+              </span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${difficultyBadge(q.difficulty)}">
+                ${escapeHtml(q.difficulty)} • ~${q.durationMin}m
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white">${escapeHtml(q.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">${escapeHtml(q.desc)}</p>
+            ${noteHtml}
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-800/90">
+            <div class="flex items-center gap-3 text-xs font-bold">
+              <span class="text-cyan-300">+${q.xp} XP</span>
+              <span class="text-[#F0CB69]">+${q.coins} Coins</span>
+            </div>
+            ${actionBtn}
+          </div>
+        </article>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('quest-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const quest = state.quests.find(q => q.id === id);
+      if (!quest) return;
+
+      if (action === 'accept') {
+        SoundFX.accept();
+        quest.status = 'active';
+        state.activeTab = 'active';
+        setNeelQuote(`Awesome choice! "${quest.title}" is now active. Take your time and tap Complete when done!`);
+        saveState();
+        renderHub();
+        showToast('Quest accepted! Moved to Active tab.');
+      } else if (action === 'complete') {
+        SoundFX.click();
+        openCompleteModal(quest);
+      }
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.blip();
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        renderHub();
+      });
+    });
+
+    document.getElementById('category-filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-btn');
+      if (!btn) return;
+      SoundFX.blip();
+      state.activeCategory = btn.dataset.cat;
+      saveState();
+      renderHub();
+    });
+
+    let rolledQuest = null;
+    let isSpinning = false;
+
+    function getJackpotPool() {
+      return [...buildPersonalizedQuests(state.profile), ...BONUS_QUEST_POOL.map((q, i) => ({
+        ...q,
+        id: 'pool-bonus-' + i,
+        status: 'available',
+        note: ''
+      }))];
+    }
+
+    document.getElementById('btn-jackpot-spin').addEventListener('click', () => {
+      if (isSpinning) return;
+      isSpinning = true;
+
+      const btnSpin = document.getElementById('btn-jackpot-spin');
+      const btnLabel = document.getElementById('btn-jackpot-label');
+      const resultBox = document.getElementById('jackpot-result');
+      const r1 = document.getElementById('reel-1');
+      const r2 = document.getElementById('reel-2');
+      const r3 = document.getElementById('reel-3');
+
+      btnSpin.disabled = true;
+      btnLabel.textContent = 'SPINNING REELS...';
+      resultBox.classList.add('hidden');
+      r1.classList.add('reel-spinning');
+      r2.classList.add('reel-spinning');
+      r3.classList.add('reel-spinning');
+
+      const pool = getJackpotPool();
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      rolledQuest = {
+        ...chosen,
+        id: 'q-roll-' + Date.now(),
+        status: 'active',
+        note: ''
+      };
+
+      const cats = ['Culture', 'Exploration', 'Mind', 'Wellness', 'Creativity'];
+      const diffs = ['Easy', 'Medium', 'Epic'];
+      const xps = ['+60 XP', '+80 XP', '+115 XP', '+180 XP', '+200 XP'];
+
+      let ticks = 0;
+      const interval = setInterval(() => {
+        ticks++;
+        SoundFX.spinTick();
+        if (ticks < 10) r1.textContent = cats[ticks % cats.length];
+        if (ticks === 10) {
+          r1.classList.remove('reel-spinning');
+          r1.textContent = rolledQuest.category;
+          SoundFX.reelLock();
+        }
+        if (ticks < 15) r2.textContent = diffs[ticks % diffs.length];
+        if (ticks === 15) {
+          r2.classList.remove('reel-spinning');
+          r2.textContent = rolledQuest.difficulty;
+          SoundFX.reelLock();
+        }
+        if (ticks < 20) r3.textContent = xps[ticks % xps.length];
+        if (ticks >= 20) {
+          clearInterval(interval);
+          r3.classList.remove('reel-spinning');
+          r3.textContent = `+${rolledQuest.xp} XP`;
+          SoundFX.accept();
+
+          document.getElementById('jr-cat').textContent = rolledQuest.category;
+          document.getElementById('jr-diff').textContent = `${rolledQuest.difficulty} • ~${rolledQuest.durationMin}m`;
+          document.getElementById('jr-reward').textContent = `+${rolledQuest.xp} XP • +${rolledQuest.coins} Coins`;
+          document.getElementById('jr-title').textContent = rolledQuest.title;
+          document.getElementById('jr-desc').textContent = rolledQuest.desc;
+          resultBox.classList.remove('hidden');
+
+          setNeelQuote(`Jackpot! You rolled "${rolledQuest.title}"! Accept it or spin again.`);
+          btnSpin.disabled = false;
+          btnLabel.textContent = 'SPIN AGAIN';
+          isSpinning = false;
+          if (window.lucide) lucide.createIcons();
+        }
+      }, 65);
+    });
+
+    document.getElementById('btn-jackpot-accept').addEventListener('click', () => {
+      if (!rolledQuest) return;
+      SoundFX.accept();
+      state.quests.unshift(rolledQuest);
+      state.activeTab = 'active';
+      state.activeCategory = 'All';
+      document.getElementById('jackpot-result').classList.add('hidden');
+      document.getElementById('btn-jackpot-label').textContent = 'SPIN JACKPOT FOR A QUEST';
+      setNeelQuote(`Mission locked: "${rolledQuest.title}"! Tap Complete Quest once you finish it!`);
+      showToast(`Accepted: ${rolledQuest.title}`);
+      rolledQuest = null;
+      saveState();
+      renderHub();
+    });
+
+    // ==================== COMPLETE MODAL ====================
+    const elModal = document.getElementById('complete-modal');
+    const elModalNote = document.getElementById('modal-note');
+
+    function openCompleteModal(quest) {
+      pendingCompleteQuestId = quest.id;
+      document.getElementById('modal-quest-title').textContent = quest.title;
+      document.getElementById('modal-reward-xp').textContent = `+${quest.xp} XP`;
+      document.getElementById('modal-reward-coins').textContent = `+${quest.coins} Coins`;
+      elModalNote.value = '';
+      elModal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCompleteModal() {
+      pendingCompleteQuestId = null;
+      elModal.classList.add('hidden');
+    }
+
+    document.getElementById('modal-close').addEventListener('click', closeCompleteModal);
+    elModal.addEventListener('click', (e) => {
+      if (e.target === elModal) closeCompleteModal();
+    });
+
+    document.getElementById('modal-claim').addEventListener('click', () => {
+      if (!pendingCompleteQuestId) return;
+      const quest = state.quests.find(q => q.id === pendingCompleteQuestId);
+      if (!quest) return;
+
+      quest.status = 'completed';
+      quest.note = elModalNote.value.trim();
+      state.xp += quest.xp;
+      state.coins += quest.coins;
+
+      let leveledUp = false;
+      while (state.xp >= xpForNextLevel(state.level)) {
+        state.xp -= xpForNextLevel(state.level);
+        state.level++;
+        leveledUp = true;
+      }
+
+      closeCompleteModal();
+      SoundFX.complete();
+
+      if (window.confetti) {
+        confetti({
+          particleCount: leveledUp ? 110 : 60,
+          spread: 70,
+          origin: { y: 0.65 },
+          colors: ['#D4AF50', '#22D3EE', '#F0CB69', '#FFFFFF']
+        });
+      }
+
+      if (leveledUp) {
+        setNeelQuote(`LEVEL UP! You're now Lv. ${state.level} ${getRankName(state.level)}! Keep charting your Waylore!`);
+        showToast(`Level Up! Reached Lv. ${state.level} ${getRankName(state.level)}!`);
+      } else {
+        setNeelQuote(`Great work completing "${quest.title}"! Ready for the next challenge?`);
+        showToast(`+${quest.xp} XP & +${quest.coins} Coins claimed!`);
+      }
+
+      state.activeTab = 'completed';
+      saveState();
+      renderHub();
+    });
+
+    // ==================== HEADER & HELPERS ====================
+    const NEEL_IDLE_BUBBLES = [
+      { badge: 'Beep!', msg: 'Tap SPIN JACKPOT anytime to roll a brand-new task!' },
+      { badge: 'Tip!', msg: 'Every completed quest boosts your XP bar toward the next rank.' },
+      { badge: 'Bzzzt!', msg: 'Waylore Compass calibrated and running at 100%!' },
+      { badge: 'Yo!', msg: 'Check your Active Quests tab to mark finished tasks complete.' }
+    ];
+
+    let popBadgeTimer = null;
+    function setNeelQuote(text, badgeText = 'Bleep!') {
+      const quoteEl = document.getElementById('neel-live-quote');
+      const bubbleEl = document.getElementById('neel-bubble-box');
+      const badgeEl = document.getElementById('neel-pop-badge');
+      quoteEl.textContent = `"${text}"`;
+
+      if (bubbleEl) {
+        bubbleEl.classList.remove('speech-bubble');
+        void bubbleEl.offsetWidth;
+        bubbleEl.classList.add('speech-bubble');
+      }
+      if (badgeEl) {
+        badgeEl.textContent = badgeText;
+        badgeEl.classList.remove('hidden');
+        if (popBadgeTimer) clearTimeout(popBadgeTimer);
+        popBadgeTimer = setTimeout(() => badgeEl.classList.add('hidden'), 1800);
+      }
+    }
+
+    document.getElementById('neel-hub-avatar').addEventListener('click', () => {
+      SoundFX.blip();
+      const pick = NEEL_IDLE_BUBBLES[Math.floor(Math.random() * NEEL_IDLE_BUBBLES.length)];
+      setNeelQuote(pick.msg, pick.badge);
+    });
+
+    document.getElementById('neel-tut-avatar').addEventListener('click', () => {
+      SoundFX.blip();
+    });
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    elBtnGuide.addEventListener('click', () => {
+      SoundFX.click();
+      state.tutorialStep = 0;
+      showStage('tutorial');
+    });
+
+    elBtnEditProfile.addEventListener('click', () => {
+      SoundFX.click();
+      showStage('profile');
+    });
+
+    elBtnSound.addEventListener('click', () => {
+      const on = SoundFX.toggle();
+      elSoundIcon.setAttribute('data-lucide', on ? 'volume-2' : 'volume-x');
+      elSoundIcon.className = on ? 'w-4 h-4 text-cyan-400' : 'w-4 h-4 text-slate-500';
+      elSoundLabel.textContent = on ? 'SFX On' : 'Muted';
+      if (window.lucide) lucide.createIcons();
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener('load', () => {
+      if (state.stage === 'hub' && !state.profile.nationality) {
+        state.stage = 'tutorial';
+      }
+      showStage(state.stage);
+    });
+  </script>
+</body>
+</html>
